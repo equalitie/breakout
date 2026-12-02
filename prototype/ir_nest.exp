@@ -1,0 +1,15 @@
+#!/usr/bin/expect -f
+# Nested SSH: jump -> IR box. Creds/hosts come from env (set by ir_access.py).
+# env: J_HOST J_PORT J_USER J_PASS  B_HOST B_PORT B_USER B_PASS  B64CMD
+set timeout 70
+set kh "/tmp/.breakout_kh"
+set inner "ssh -tt -p $env(B_PORT) -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$kh.b $env(B_USER)@$env(B_HOST) \"echo $env(B64CMD) | base64 -d | bash\""
+set n 0
+spawn ssh -tt -p $env(J_PORT) -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$kh.j $env(J_USER)@$env(J_HOST) $inner
+expect {
+  -re {(yes/no|fingerprint)} { send -- "yes\r"; exp_continue }
+  -re {[Pp]assword:} { incr n; if {$n==1} { send -- "$env(J_PASS)\r" } else { send -- "$env(B_PASS)\r" }; exp_continue }
+  eof
+}
+catch wait result
+exit [lindex $result 3]

@@ -1,0 +1,22 @@
+# --- secrets / local config (NEVER commit) ---
+.env
+*.env
+**/.env
+*_pass.txt
+*.key
+anthropic_key.txt
+elevenlabs*.txt
+
+# --- run artifacts / logs ---
+*.log
+eva_run.log
+
+# --- python ---
+__pycache__/
+*.pyc
+*.pyo
+
+# --- os / editors ---
+.DS_Store
+.idea/
+*.swp
